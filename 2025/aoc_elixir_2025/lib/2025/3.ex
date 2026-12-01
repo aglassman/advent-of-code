@@ -10,17 +10,13 @@ aoc 2025, 3 do
     |> dbg()
   end
 
-  def max_joltage(bank, on \\ [])
+  def max_joltage(bank)
 
-  def max_joltage([], [a, b]), do: a + b
+  def max_joltage([a, b]), do: a + b
 
-  def max_joltage([a | bank], []), do: max_joltage(bank, [a])
-
-  def max_joltage([a | bank], [b, c]) when a + c > b + c, do: max_joltage(bank, [b, a])
-
-  def max_joltage([a | bank], [b, c]) when a + c <= b + c, do: max_joltage(bank, [b, c])
-
-  def max_joltage([a | bank], [b]), do: max_joltage(bank, [a, b])
+  def max_joltage([a | bank]) do
+    if (x = a + Enum.max(bank)) > (y = max_joltage(bank)), do: x, else: y
+  end
 
   def p2(input) do
   end

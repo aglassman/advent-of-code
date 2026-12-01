@@ -4,18 +4,17 @@ aoc 2025, 4 do
   def p1(input) do
     grid = grid(input)
 
-    grid
-    |> Stream.filter(fn {_, v} -> v == "@" end)
-    |> Stream.filter(fn {pos, _} -> surrounding_roll_count(grid, pos) < 4 end)
-    |> Enum.count()
+    for {pos, "@"} <- grid, surrounding_roll_count(grid, pos) < 4, reduce: 0 do
+      acc -> acc + 1
+    end
   end
 
+  @neighbours [{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}]
+
   def surrounding_roll_count(grid, {x, y}) do
-    for {dx, dy} <- [{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}] do
-      {x + dx, y + dy}
+    for {dx, dy} <- @neighbours, Map.get(grid, {x + dx, y + dy}) == "@", reduce: 0 do
+      acc -> acc + 1
     end
-    |> Stream.filter(fn {nx, ny} -> Map.get(grid, {nx, ny}) == "@" end)
-    |> Enum.count()
   end
 
   def p2(input) do
@@ -26,18 +25,17 @@ aoc 2025, 4 do
   end
 
   def remove_rolls(grid, removed \\ []) do
-    to_remove =
-      grid
-      |> Stream.filter(fn {_, v} -> v == "@" end)
-      |> Stream.filter(fn {pos, _} -> surrounding_roll_count(grid, pos) < 4 end)
-      |> Enum.to_list()
+    for {pos, "@"} <- grid, surrounding_roll_count(grid, pos) < 4 do
+      pos
+    end
+    |> case do
+      [] ->
+        removed
 
-    if Enum.empty?(to_remove) do
-      removed
-    else
-      to_remove
-      |> Enum.reduce(grid, fn {pos, _}, grid -> Map.put(grid, pos, ".") end)
-      |> remove_rolls(removed ++ to_remove)
+      to_remove ->
+        to_remove
+        |> Enum.reduce(grid, fn {pos, _}, grid -> Map.put(grid, pos, ".") end)
+        |> remove_rolls(removed ++ to_remove)
     end
   end
 

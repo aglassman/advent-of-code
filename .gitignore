@@ -1,3 +1,4 @@
 .idea
 .DS_Store
 *.iml
+2025/aoc_elixir_2025/config/config.exs
